@@ -207,105 +207,115 @@ export function HubPage({ onStartWorkout }: { onStartWorkout: (workoutId: string
                 key={workout.id}
                 className="bg-surface rounded-xl border border-border-subtle overflow-hidden"
               >
-                {/* Workout Header */}
-                <div className="flex items-center gap-3 p-3 border-b border-border-subtle bg-elevated/50">
-                  <div className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 bg-accent-soft">
-                    <Dumbbell className="w-5 h-5 text-accent-primary" />
+                {/* Workout Header: Top (Title + Day) and Bottom (Actions) */}
+                <div className="p-3.5 border-b border-border-subtle bg-surface-elevated/40">
+                  {/* Top Row: Icon + Full Title + Day Badge */}
+                  <div className="flex items-start gap-3">
+                    <div className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 bg-[#1C2323] border border-[#242E2E] text-[#2DD4BF]">
+                      <Dumbbell className="w-5 h-5" strokeWidth={1.75} />
+                    </div>
+
+                    <div className="flex-1 min-w-0">
+                      {isEditing ? (
+                        <div className="flex flex-col gap-2">
+                          <input
+                            type="text"
+                            value={workout.name}
+                            onChange={(e) => handleUpdateWorkoutMeta(workout.id, { name: e.target.value })}
+                            className="w-full px-3 py-2 rounded-lg bg-bg border border-accent text-text-primary text-sm font-medium focus:outline-none focus-visible:ring-1 focus-visible:ring-[#2DD4BF]/50"
+                            autoFocus
+                          />
+                          <select
+                            value={workout.dayLabel}
+                            onChange={(e) => handleUpdateWorkoutMeta(workout.id, { dayLabel: e.target.value })}
+                            className="w-full px-3 py-2 rounded-lg bg-bg border border-border-subtle text-text-primary text-sm focus:outline-none focus-visible:ring-1 focus-visible:ring-[#2DD4BF]/50"
+                          >
+                            {daysOfWeek.map((day) => (
+                              <option key={day} value={day}>{day}</option>
+                            ))}
+                          </select>
+                        </div>
+                      ) : (
+                        <>
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <h2 className="text-base font-semibold text-text-primary leading-snug">
+                              {workout.name}
+                            </h2>
+                            <span className="flex-shrink-0 px-2.5 py-0.5 text-[11px] font-medium rounded-full bg-[#1C2323] border border-[#242E2E] text-text-secondary whitespace-nowrap">
+                              {workout.dayLabel}
+                            </span>
+                          </div>
+                          <p className="font-mono text-xs text-text-secondary mt-1">
+                            {totalExercises} exercício{totalExercises !== 1 ? 's' : ''} · {totalSets} série{totalSets !== 1 ? 's' : ''}
+                          </p>
+                        </>
+                      )}
+                    </div>
                   </div>
 
-                  <div className="flex-1 min-w-0">
-                    {isEditing ? (
-                      <div className="flex items-center gap-2">
-                        <input
-                          type="text"
-                          value={workout.name}
-                          onChange={(e) => handleUpdateWorkoutMeta(workout.id, { name: e.target.value })}
-                          className="flex-1 px-3 py-1.5 rounded-lg bg-bg-primary border border-accent-primary text-primary text-sm font-medium"
-                          autoFocus
-                        />
-                        <select
-                          value={workout.dayLabel}
-                          onChange={(e) => handleUpdateWorkoutMeta(workout.id, { dayLabel: e.target.value })}
-                          className="px-2 py-1.5 rounded-lg bg-bg-primary border border-border-subtle text-primary text-sm"
-                        >
-                          {daysOfWeek.map((day) => (
-                            <option key={day} value={day}>{day}</option>
-                          ))}
-                        </select>
-                      </div>
-                    ) : (
-                      <div className="flex items-center gap-2">
-                        <h2 className="font-medium text-primary truncate">{workout.name}</h2>
-                        <span className="flex-shrink-0 px-2 py-0.5 text-[11px] font-medium rounded-full bg-elevated text-secondary">
-                          {workout.dayLabel}
-                        </span>
-                      </div>
-                    )}
-                    <p className="text-xs text-secondary mt-0.5">
-                      {totalExercises} exercício{totalExercises !== 1 ? 's' : ''} • {totalSets} série{totalSets !== 1 ? 's' : ''}
-                    </p>
-                  </div>
-
-                  {/* Actions */}
-                  <div className="flex items-center gap-1">
-                    {!isEditing ? (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => handleToggleExpand(workout.id)}
-                          className="p-2 rounded-lg text-secondary hover:text-primary hover:bg-bg-primary transition-colors"
-                          aria-label={isExpanded ? 'Recolher' : 'Expandir'}
-                          aria-expanded={isExpanded}
-                        >
-                          {isExpanded ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleStartEditing(workout)}
-                          className="p-2 rounded-lg text-secondary hover:text-primary hover:bg-bg-primary transition-colors"
-                          aria-label="Editar treino"
-                        >
-                          <Edit className="w-5 h-5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteWorkout(workout.id)}
-                          className="p-2 rounded-lg text-secondary hover:text-danger hover:bg-danger-soft transition-colors"
-                          aria-label="Excluir treino"
-                        >
-                          <Trash2 className="w-5 h-5" />
-                        </button>
-                      </>
-                    ) : (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => handleSaveWorkout(workout.id)}
-                          disabled={isSaving}
-                          className="p-2 rounded-lg bg-accent-primary text-bg-primary hover:bg-accent-active transition-colors disabled:opacity-50"
-                          aria-label="Salvar treino"
-                        >
-                          {isSaving ? <Loader2 className="w-5 h-5 animate-spin" /> : <Save className="w-5 h-5" />}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={handleCancelEditing}
-                          className="p-2 rounded-lg text-secondary hover:text-primary hover:bg-bg-primary transition-colors"
-                          aria-label="Cancelar"
-                        >
-                          <X className="w-5 h-5" />
-                        </button>
-                      </>
-                    )}
+                  {/* Bottom Row: Action Buttons (>= 44px touch targets) */}
+                  <div className="mt-3 pt-2.5 border-t border-border-subtle/70 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5">
+                      {!isEditing ? (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => handleToggleExpand(workout.id)}
+                            className="flex items-center justify-center min-h-[44px] min-w-[44px] rounded-lg border border-border-subtle bg-bg text-text-secondary hover:text-text-primary hover:bg-surface-elevated transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-[#2DD4BF]/50"
+                            aria-label={isExpanded ? 'Recolher' : 'Expandir'}
+                            aria-expanded={isExpanded}
+                          >
+                            {isExpanded ? <ChevronUp className="w-5 h-5" strokeWidth={1.75} /> : <ChevronDown className="w-5 h-5" strokeWidth={1.75} />}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleStartEditing(workout)}
+                            className="flex items-center justify-center min-h-[44px] min-w-[44px] rounded-lg border border-border-subtle bg-bg text-text-secondary hover:text-text-primary hover:bg-surface-elevated transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-[#2DD4BF]/50"
+                            aria-label="Editar treino"
+                          >
+                            <Edit className="w-4 h-4" strokeWidth={1.75} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteWorkout(workout.id)}
+                            className="flex items-center justify-center min-h-[44px] min-w-[44px] rounded-lg border border-border-subtle bg-bg text-text-secondary hover:text-danger hover:border-danger/50 hover:bg-danger-soft transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-[#2DD4BF]/50"
+                            aria-label="Excluir treino"
+                          >
+                            <Trash2 className="w-4 h-4" strokeWidth={1.75} />
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => handleSaveWorkout(workout.id)}
+                            disabled={isSaving}
+                            className="flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 rounded-lg bg-accent text-bg font-semibold text-sm hover:bg-accent-active transition-colors disabled:opacity-50 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#2DD4BF]/50"
+                            aria-label="Salvar treino"
+                          >
+                            {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" strokeWidth={1.75} />}
+                            Salvar
+                          </button>
+                          <button
+                            type="button"
+                            onClick={handleCancelEditing}
+                            className="flex items-center justify-center min-h-[44px] min-w-[44px] rounded-lg border border-border-subtle bg-bg text-text-secondary hover:text-text-primary hover:bg-surface-elevated transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-[#2DD4BF]/50"
+                            aria-label="Cancelar"
+                          >
+                            <X className="w-5 h-5" strokeWidth={1.75} />
+                          </button>
+                        </>
+                      )}
+                    </div>
 
                     {/* Start Workout Button - only show when not editing */}
                     {!isEditing && workout.exercises.length > 0 && (
                       <button
                         type="button"
                         onClick={() => onStartWorkout(workout.id)}
-                        className="ml-1 px-3 py-1.5 rounded-lg bg-accent-primary text-bg-primary font-medium text-sm hover:bg-accent-active transition-colors flex items-center gap-1.5"
+                        className="min-h-[44px] px-4 rounded-lg bg-accent text-bg font-semibold text-sm hover:bg-accent-active transition-colors flex items-center gap-1.5 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#2DD4BF]/50"
                       >
-                        <Play className="w-4 h-4" />
+                        <Play className="w-4 h-4" strokeWidth={2} fill="currentColor" />
                         Iniciar
                       </button>
                     )}

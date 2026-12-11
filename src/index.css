@@ -33,8 +33,23 @@
     font-family: inherit;
   }
 
-  :focus-visible {
-    outline: 2px solid var(--accent-primary);
-    outline-offset: 2px;
+  :focus {
+    outline: none;
   }
+
+  :focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.5);
+  }
+}
+
+.scrollbar-none,
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-none::-webkit-scrollbar,
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
 }

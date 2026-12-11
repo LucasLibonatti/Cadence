@@ -7,6 +7,9 @@ import { useState, useEffect } from 'react';
 import { Dumbbell, List, History, Settings, Loader2 } from 'lucide-react';
 import { HubPage } from './pages/Hub';
 import { CatalogPage } from './pages/Catalog';
+import { HistoryPage } from './pages/History';
+import { SettingsPage } from './pages/Settings';
+import { WorkoutSessionPage } from './pages/WorkoutSession';
 import { cn } from './utils/cn';
 import { getWorkouts } from './storage/localStore';
 
@@ -14,118 +17,128 @@ type Tab = 'hub' | 'catalog' | 'history' | 'settings';
 
 export function App() {
   const [activeTab, setActiveTab] = useState<Tab>('hub');
+  const [activeWorkoutId, setActiveWorkoutId] = useState<string | null>(null);
   const [isInitialized, setIsInitialized] = useState(false);
 
   // Initialize data on mount
   useEffect(() => {
-    const stored = getWorkouts();
-    if (stored.length === 0) {
-      // Seed data is already loaded in HubPage and CatalogPage
-    }
+    getWorkouts();
     setIsInitialized(true);
   }, []);
 
   const handleStartWorkout = (workoutId: string) => {
-    // In a full implementation, this would navigate to the workout session page
-    // For now, we'll just log and could set a session state
-    console.log('Starting workout:', workoutId);
-    // TODO: Navigate to WorkoutSession page with workoutId
+    setActiveWorkoutId(workoutId);
+  };
+
+  const handleFinishSession = () => {
+    setActiveWorkoutId(null);
+    setActiveTab('history');
+  };
+
+  const handleCancelSession = () => {
+    setActiveWorkoutId(null);
+    setActiveTab('hub');
   };
 
   const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
-    { id: 'hub', label: 'Treinos', icon: <Dumbbell className="w-6 h-6" /> },
-    { id: 'catalog', label: 'Catálogo', icon: <List className="w-6 h-6" /> },
-    { id: 'history', label: 'Histórico', icon: <History className="w-6 h-6" /> },
-    { id: 'settings', label: 'Ajustes', icon: <Settings className="w-6 h-6" /> },
+    {
+      id: 'hub',
+      label: 'Treinos',
+      icon: <Dumbbell className="h-5 w-5" strokeWidth={1.75} />,
+    },
+    {
+      id: 'catalog',
+      label: 'Catálogo',
+      icon: <List className="h-5 w-5" strokeWidth={1.75} />,
+    },
+    {
+      id: 'history',
+      label: 'Histórico',
+      icon: <History className="h-5 w-5" strokeWidth={1.75} />,
+    },
+    {
+      id: 'settings',
+      label: 'Ajustes',
+      icon: <Settings className="h-5 w-5" strokeWidth={1.75} />,
+    },
   ];
 
   if (!isInitialized) {
     return (
-      <div className="min-h-screen bg-bg-primary flex items-center justify-center">
-        <Loader2 className="w-10 h-10 text-accent-primary animate-spin" />
+      <div className="flex min-h-dvh items-center justify-center bg-bg">
+        <Loader2 className="h-10 w-10 animate-spin text-accent" strokeWidth={1.75} />
+      </div>
+    );
+  }
+
+  if (activeWorkoutId) {
+    return (
+      <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col bg-bg md:border-x md:border-border-subtle">
+        <WorkoutSessionPage
+          workoutId={activeWorkoutId}
+          onFinish={handleFinishSession}
+          onCancel={handleCancelSession}
+        />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-bg-primary flex flex-col" style={{ maxWidth: '480px', margin: '0 auto' }}>
+    <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col bg-bg md:border-x md:border-border-subtle">
       {/* Main Content */}
-      <main className="flex-1 overflow-hidden" style={{ marginBottom: '68px' }}>
+      <main className="flex-1 overflow-x-hidden pb-[76px]">
         {activeTab === 'hub' && <HubPage onStartWorkout={handleStartWorkout} />}
         {activeTab === 'catalog' && <CatalogPage />}
-        {activeTab === 'history' && <HistoryPlaceholder />}
-        {activeTab === 'settings' && <SettingsPlaceholder />}
+        {activeTab === 'history' && <HistoryPage />}
+        {activeTab === 'settings' && <SettingsPage />}
       </main>
 
       {/* Bottom Navigation Bar */}
       <nav
         className={cn(
-          'fixed bottom-0 left-0 right-0 z-40 border-t border-border-subtle bg-surface/95 backdrop-blur-sm',
-          'mx-auto',
-          'max-w-[480px]'
+          'fixed bottom-0 left-0 right-0 z-40 mx-auto max-w-[480px] border-t border-border-subtle bg-surface/95 backdrop-blur-sm',
         )}
         style={{ height: '68px', paddingBottom: 'env(safe-area-inset-bottom)' }}
         role="navigation"
         aria-label="Navegação principal"
       >
-        <div className="flex items-center justify-around h-full">
-          {tabs.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={cn(
-                'flex flex-col items-center gap-1 px-3 py-2 transition-colors min-w-[48px]',
-                activeTab === tab.id
-                  ? 'text-accent-primary'
-                  : 'text-secondary hover:text-primary'
-              )}
-              aria-current={activeTab === tab.id ? 'page' : undefined}
-              aria-label={tab.label}
-            >
-              <span className="relative" aria-hidden="true">{tab.icon}</span>
-              <span className={cn(
-                'text-[10px] font-medium',
-                activeTab === tab.id ? 'text-accent-primary' : 'text-secondary'
-              )}>
-                {tab.label}
-              </span>
-              {activeTab === tab.id && (
+        <div className="grid h-full grid-cols-4">
+          {tabs.map((tab) => {
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={cn(
+                  'relative flex min-h-[48px] min-w-[48px] flex-col items-center justify-center gap-1 px-2 py-2 transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-[#2DD4BF]/50',
+                  isActive
+                    ? 'text-accent'
+                    : 'text-text-secondary hover:text-text-primary',
+                )}
+                aria-current={isActive ? 'page' : undefined}
+                aria-label={tab.label}
+              >
+                <span aria-hidden="true">{tab.icon}</span>
                 <span
-                  className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full"
-                  style={{ backgroundColor: 'var(--accent-primary)' }}
-                  aria-hidden="true"
-                />
-              )}
-            </button>
-          ))}
+                  className={cn(
+                    'text-[11px] font-medium',
+                    isActive ? 'text-accent' : 'text-text-secondary',
+                  )}
+                >
+                  {tab.label}
+                </span>
+                {isActive && (
+                  <span
+                    className="absolute top-0 left-1/2 h-[2px] w-8 -translate-x-1/2 rounded-full bg-accent"
+                    aria-hidden="true"
+                  />
+                )}
+              </button>
+            );
+          })}
         </div>
       </nav>
-    </div>
-  );
-}
-
-/* Placeholder pages for future phases */
-function HistoryPlaceholder() {
-  return (
-    <div className="flex-1 flex flex-col items-center justify-center p-4 text-center">
-      <History className="w-16 h-16 text-secondary/30 mb-4" />
-      <h2 className="text-lg font-medium text-primary mb-2">Histórico</h2>
-      <p className="text-secondary/60 text-sm">
-        Relatórios de sessões salvas aparecerão aqui na Fase 3A/4.
-      </p>
-    </div>
-  );
-}
-
-function SettingsPlaceholder() {
-  return (
-    <div className="flex-1 flex flex-col items-center justify-center p-4 text-center">
-      <Settings className="w-16 h-16 text-secondary/30 mb-4" />
-      <h2 className="text-lg font-medium text-primary mb-2">Ajustes</h2>
-      <p className="text-secondary/60 text-sm">
-        Configurações de áudio, tema e PWA na Fase 4.
-      </p>
     </div>
   );
 }

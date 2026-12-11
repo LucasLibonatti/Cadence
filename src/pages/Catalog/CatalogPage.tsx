@@ -11,7 +11,7 @@ import { Search, Filter, Plus, X, Dumbbell } from 'lucide-react';
 import type { Exercise, MuscleGroup } from '../../types';
 import { getExercises, saveExercises } from '../../storage/localStore';
 import { seedExercises } from '../../data/seedExercises';
-import { MUSCLE_GROUPS, getMuscleGroupLabel, getMuscleGroupColor } from '../../utils/muscleGroups';
+import { MUSCLE_GROUPS, getMuscleGroupLabel } from '../../utils/muscleGroups';
 import { ExerciseCard, YouTubePreviewModal, CustomExerciseModal } from '../../components/catalog';
 import { cn } from '../../utils/cn';
 
@@ -165,27 +165,21 @@ export function CatalogPage() {
         </div>
 
         {/* Muscle Group Filter Chips */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-hide">
-          <Filter className="w-4 h-4 text-secondary/60 flex-shrink-0" aria-hidden="true" />
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+          <Filter className="w-4 h-4 text-text-secondary flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
           {MUSCLE_GROUPS.map((group) => {
             const isSelected = selectedMuscleGroups.includes(group);
-            const color = getMuscleGroupColor(group);
             return (
               <button
                 key={group}
                 type="button"
                 onClick={() => toggleMuscleGroup(group)}
                 className={cn(
-                  'flex-shrink-0 px-3 py-1.5 rounded-full text-sm font-medium transition-all whitespace-nowrap',
+                  'flex-shrink-0 min-h-[36px] px-3 py-1.5 rounded-full text-xs font-medium transition-colors whitespace-nowrap border focus:outline-none focus-visible:ring-1 focus-visible:ring-[#2DD4BF]/50',
                   isSelected
-                    ? 'text-bg-primary shadow-lg'
-                    : 'text-primary hover:bg-elevated',
-                  'border'
+                    ? 'bg-accent-soft border-accent text-accent'
+                    : 'bg-surface border-border-subtle text-text-secondary hover:bg-surface-elevated hover:text-text-primary'
                 )}
-                style={{
-                  backgroundColor: isSelected ? color : 'transparent',
-                  borderColor: isSelected ? color : 'var(--border-subtle)',
-                }}
                 aria-pressed={isSelected}
                 aria-label={getMuscleGroupLabel(group)}
               >

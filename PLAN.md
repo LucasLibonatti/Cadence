@@ -39,10 +39,10 @@
 - **Responsável:** Antigravity
 - **Pastas permitidas:** `src/pages/WorkoutSession/`, `src/components/session/`
 - **Escopo:**
-  - [ ] Integrar `CadenceAudioEngine` à tela de execução ativa
-  - [ ] Visualizador minimalista da onda sincronizado com a fase atual
-  - [ ] Timer de descanso automático + painel rápido de 3 toques (Carga, Reps, Esforço)
-  - [ ] Salvar `SessionLog` completo ao encerrar o treino
+  - [x] Integrar `CadenceAudioEngine` à tela de execução ativa
+  - [x] Visualizador minimalista da onda sincronizado com a fase atual
+  - [x] Timer de descanso automático + painel rápido de 3 toques (Carga, Reps, Esforço)
+  - [x] Salvar `SessionLog` completo ao encerrar o treino
 - **Checkpoint:** Simular treino completo, interromper uma série no meio e salvar log sem bugs.
 
 ## Fase 3B — Gerador de Relatório Determinístico [PARALELO]
@@ -56,8 +56,8 @@
 ## Fase 4 — Integração Final, Ajustes de Áudio e PWA [SOLO]
 - **Responsável:** Antigravity
 - **Escopo:**
-  - [ ] Tela de Histórico com botão "Copiar Relatório" (1 clique + feedback visual)
-  - [ ] Tela de Ajustes de Áudio (oitava Dó3/Dó4, onda senoidal/triangular, delay inicial, volume)
-  - [ ] Configurar `vite-plugin-pwa` (ícone minimalista da onda, `theme_color: #0E1111`, modo standalone offline)
-  - [ ] Revisão final de responsividade mobile e build de produção
-- **Checkpoint:** App instalável no celular, funcionando em modo avião.
+  - [x] Tela de Histórico com botão "Copiar Relatório" (1 clique + feedback visual)
+  - [x] Tela de Ajustes de Áudio (oitava Dó3/Dó4, onda senoidal/triangular, delay inicial, volume)
+  - [x] Configurar `vite-plugin-pwa` (ícone minimalista da onda, `theme_color: #0E1111`, modo standalone offline)
+  - [x] Revisão final de responsividade mobile e build de produção
+- **Checkpoint:** App instalável no celular, funcionando em modo avião. ✅ Concluído

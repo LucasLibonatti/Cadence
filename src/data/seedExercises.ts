@@ -3,7 +3,7 @@
  * Usado para popular o localStorage na primeira execução
  */
 
-import type { Exercise } from '../types';
+import type { Exercise, Workout } from '../types';
 
 export const seedExercises: Exercise[] = [
   // Peito
@@ -74,7 +74,7 @@ export const seedExercises: Exercise[] = [
   },
   {
     id: 'ex-8',
-    name: 'Puxada na Polia Alta (Lat Pulldown)',
+    name: 'Puxada Frontal Aberta',
     muscleGroup: 'costas',
     equipment: 'Polia Alta',
     youtubeId: 'CAwf7n6Luuc',
@@ -342,79 +342,132 @@ export const seedExercises: Exercise[] = [
     previewStartSec: 10,
     previewEndSec: 40,
   },
+  // Exercícios apoiados / guiados adicionais
+  {
+    id: 'ex-36',
+    name: 'Remada com Apoio no Peito',
+    muscleGroup: 'costas',
+    equipment: 'Máquina / Banco Inclinado',
+    youtubeId: 'GZbfZ033f74',
+    previewStartSec: 15,
+    previewEndSec: 45,
+  },
+  {
+    id: 'ex-37',
+    name: 'Elevação Lateral Sentado',
+    muscleGroup: 'ombros',
+    equipment: 'Halteres + Banco',
+    youtubeId: '3VcKaXpzqRo',
+    previewStartSec: 10,
+    previewEndSec: 40,
+  },
+  {
+    id: 'ex-38',
+    name: 'Tríceps Testa na Polia',
+    muscleGroup: 'triceps',
+    equipment: 'Polia com Corda',
+    youtubeId: '2-LAMcpzODU',
+    previewStartSec: 10,
+    previewEndSec: 40,
+  },
+  {
+    id: 'ex-39',
+    name: 'Agachamento Hack Machine / Smith',
+    muscleGroup: 'quadriceps',
+    equipment: 'Hack Machine / Smith',
+    youtubeId: 'IZxyjW7MPJQ',
+    previewStartSec: 15,
+    previewEndSec: 45,
+  },
+  {
+    id: 'ex-40',
+    name: 'Cadeira Flexora',
+    muscleGroup: 'posterior',
+    equipment: 'Cadeira Flexora',
+    youtubeId: '0pk-XgFj1UE',
+    previewStartSec: 10,
+    previewEndSec: 40,
+  },
+  {
+    id: 'ex-41',
+    name: 'Cadeira Abdutora',
+    muscleGroup: 'gluteos',
+    equipment: 'Cadeira Abdutora',
+    youtubeId: 'Rcp0eNcm6jQ',
+    previewStartSec: 10,
+    previewEndSec: 40,
+  },
+  {
+    id: 'ex-42',
+    name: 'Pallof Press na Polia',
+    muscleGroup: 'core',
+    equipment: 'Polia Média',
+    youtubeId: 'pSHjTRCQxIw',
+    previewStartSec: 10,
+    previewEndSec: 40,
+  },
 ];
 
-// Treinos base (Superior A, Inferior A, Superior B, Inferior B)
-export const seedWorkouts = [
+// Treinos base (Quinta a Domingo — foco em estabilidade com máquinas, halteres e polias)
+export const seedWorkouts: Workout[] = [
   {
     id: 'wk-1',
     name: 'Superior A',
-    dayLabel: 'Segunda-feira',
+    dayLabel: 'Quinta-feira',
     exercises: [
       {
         id: 'we-1',
-        exerciseId: 'ex-1', // Supino Reto
-        sets: 4,
-        targetRepsMin: 6,
-        targetRepsMax: 10,
-        defaultLoadKg: 80,
-        restSec: 180,
-        cadence: { eccentricSec: 3, bottomPauseSec: 1, concentricSec: 1, topPauseSec: 0 },
-        audioCycles: 8,
-      },
-      {
-        id: 'we-2',
-        exerciseId: 'ex-5', // Barra Fixa
-        sets: 3,
-        targetRepsMin: 6,
-        targetRepsMax: 12,
-        defaultLoadKg: 0,
-        restSec: 180,
-        cadence: { eccentricSec: 3, bottomPauseSec: 1, concentricSec: 1, topPauseSec: 1 },
-        audioCycles: 8,
-      },
-      {
-        id: 'we-3',
-        exerciseId: 'ex-6', // Remada Curvada
+        exerciseId: 'ex-2', // Supino Inclinado com Halteres
         sets: 4,
         targetRepsMin: 8,
-        targetRepsMax: 12,
-        defaultLoadKg: 60,
+        targetRepsMax: 10,
+        defaultLoadKg: 18,
         restSec: 120,
         cadence: { eccentricSec: 3, bottomPauseSec: 1, concentricSec: 1, topPauseSec: 0 },
         audioCycles: 10,
       },
       {
-        id: 'we-4',
-        exerciseId: 'ex-10', // Desenvolvimento Militar
-        sets: 3,
-        targetRepsMin: 6,
+        id: 'we-2',
+        exerciseId: 'ex-8', // Puxada Frontal Aberta
+        sets: 4,
+        targetRepsMin: 8,
         targetRepsMax: 10,
-        defaultLoadKg: 50,
-        restSec: 180,
-        cadence: { eccentricSec: 2, bottomPauseSec: 1, concentricSec: 1, topPauseSec: 0 },
-        audioCycles: 8,
+        defaultLoadKg: 45,
+        restSec: 120,
+        cadence: { eccentricSec: 3, bottomPauseSec: 0, concentricSec: 1, topPauseSec: 1 },
+        audioCycles: 10,
       },
       {
-        id: 'we-5',
-        exerciseId: 'ex-14', // Rosca Direta
+        id: 'we-3',
+        exerciseId: 'ex-36', // Remada com Apoio no Peito
         sets: 3,
         targetRepsMin: 10,
-        targetRepsMax: 15,
-        defaultLoadKg: 30,
-        restSec: 90,
-        cadence: { eccentricSec: 2, bottomPauseSec: 0, concentricSec: 1, topPauseSec: 1 },
+        targetRepsMax: 12,
+        defaultLoadKg: 40,
+        restSec: 120,
+        cadence: { eccentricSec: 3, bottomPauseSec: 0, concentricSec: 1, topPauseSec: 1 },
         audioCycles: 12,
       },
       {
-        id: 'we-6',
-        exerciseId: 'ex-17', // Tríceps Testa
+        id: 'we-4',
+        exerciseId: 'ex-37', // Elevação Lateral Sentado
+        sets: 3,
+        targetRepsMin: 12,
+        targetRepsMax: 15,
+        defaultLoadKg: 8,
+        restSec: 75,
+        cadence: { eccentricSec: 3, bottomPauseSec: 0, concentricSec: 1, topPauseSec: 1 },
+        audioCycles: 15,
+      },
+      {
+        id: 'we-5',
+        exerciseId: 'ex-38', // Tríceps Testa na Polia
         sets: 3,
         targetRepsMin: 10,
-        targetRepsMax: 15,
-        defaultLoadKg: 25,
-        restSec: 90,
-        cadence: { eccentricSec: 2, bottomPauseSec: 0, concentricSec: 1, topPauseSec: 1 },
+        targetRepsMax: 12,
+        defaultLoadKg: 20,
+        restSec: 75,
+        cadence: { eccentricSec: 3, bottomPauseSec: 1, concentricSec: 1, topPauseSec: 0 },
         audioCycles: 12,
       },
     ],
@@ -422,145 +475,134 @@ export const seedWorkouts = [
   {
     id: 'wk-2',
     name: 'Inferior A',
-    dayLabel: 'Terça-feira',
+    dayLabel: 'Sexta-feira',
     exercises: [
       {
         id: 'we-7',
-        exerciseId: 'ex-21', // Agachamento Livre
-        sets: 4,
-        targetRepsMin: 6,
-        targetRepsMax: 10,
-        defaultLoadKg: 100,
-        restSec: 240,
-        cadence: { eccentricSec: 3, bottomPauseSec: 1, concentricSec: 1, topPauseSec: 0 },
-        audioCycles: 8,
-      },
-      {
-        id: 'we-8',
-        exerciseId: 'ex-26', // Stiff
+        exerciseId: 'ex-22', // Leg Press 45°
         sets: 4,
         targetRepsMin: 8,
-        targetRepsMax: 12,
-        defaultLoadKg: 80,
-        restSec: 180,
+        targetRepsMax: 10,
+        defaultLoadKg: 120,
+        restSec: 150,
         cadence: { eccentricSec: 3, bottomPauseSec: 1, concentricSec: 1, topPauseSec: 0 },
         audioCycles: 10,
       },
       {
-        id: 'we-9',
-        exerciseId: 'ex-22', // Leg Press
+        id: 'we-8',
+        exerciseId: 'ex-23', // Cadeira Extensora
         sets: 3,
         targetRepsMin: 10,
-        targetRepsMax: 15,
-        defaultLoadKg: 180,
-        restSec: 180,
-        cadence: { eccentricSec: 2, bottomPauseSec: 1, concentricSec: 1, topPauseSec: 0 },
+        targetRepsMax: 12,
+        defaultLoadKg: 45,
+        restSec: 90,
+        cadence: { eccentricSec: 3, bottomPauseSec: 0, concentricSec: 1, topPauseSec: 1 },
+        audioCycles: 12,
+      },
+      {
+        id: 'we-9',
+        exerciseId: 'ex-27', // Mesa Flexora (Deitado)
+        sets: 4,
+        targetRepsMin: 10,
+        targetRepsMax: 12,
+        defaultLoadKg: 35,
+        restSec: 90,
+        cadence: { eccentricSec: 3, bottomPauseSec: 0, concentricSec: 1, topPauseSec: 1 },
         audioCycles: 12,
       },
       {
         id: 'we-10',
-        exerciseId: 'ex-27', // Mesa Flexora Deitado
-        sets: 3,
-        targetRepsMin: 10,
-        targetRepsMax: 15,
-        defaultLoadKg: 60,
-        restSec: 120,
-        cadence: { eccentricSec: 2, bottomPauseSec: 1, concentricSec: 1, topPauseSec: 0 },
-        audioCycles: 12,
-      },
-      {
-        id: 'we-11',
-        exerciseId: 'ex-29', // Hip Thrust
-        sets: 3,
-        targetRepsMin: 10,
-        targetRepsMax: 15,
-        defaultLoadKg: 90,
-        restSec: 120,
-        cadence: { eccentricSec: 2, bottomPauseSec: 1, concentricSec: 1, topPauseSec: 1 },
-        audioCycles: 12,
-      },
-      {
-        id: 'we-12',
         exerciseId: 'ex-31', // Panturrilha em Pé
         sets: 4,
         targetRepsMin: 12,
-        targetRepsMax: 20,
-        defaultLoadKg: 60,
-        restSec: 90,
-        cadence: { eccentricSec: 2, bottomPauseSec: 1, concentricSec: 1, topPauseSec: 1 },
+        targetRepsMax: 15,
+        defaultLoadKg: 50,
+        restSec: 75,
+        cadence: { eccentricSec: 3, bottomPauseSec: 1, concentricSec: 1, topPauseSec: 0 },
         audioCycles: 15,
+      },
+      {
+        id: 'we-11',
+        exerciseId: 'ex-42', // Pallof Press na Polia
+        sets: 3,
+        targetRepsMin: 10,
+        targetRepsMax: 12,
+        defaultLoadKg: 15,
+        restSec: 60,
+        cadence: { eccentricSec: 3, bottomPauseSec: 0, concentricSec: 1, topPauseSec: 1 },
+        audioCycles: 12,
       },
     ],
   },
   {
     id: 'wk-3',
     name: 'Superior B',
-    dayLabel: 'Quinta-feira',
+    dayLabel: 'Sábado',
     exercises: [
       {
         id: 'we-13',
-        exerciseId: 'ex-2', // Supino Inclinado Halteres
+        exerciseId: 'ex-11', // Desenvolvimento com Halteres Sentado
         sets: 4,
         targetRepsMin: 8,
-        targetRepsMax: 12,
-        defaultLoadKg: 30,
-        restSec: 180,
+        targetRepsMax: 10,
+        defaultLoadKg: 16,
+        restSec: 120,
         cadence: { eccentricSec: 3, bottomPauseSec: 1, concentricSec: 1, topPauseSec: 0 },
         audioCycles: 10,
       },
       {
         id: 'we-14',
-        exerciseId: 'ex-8', // Puxada Polia Alta
+        exerciseId: 'ex-36', // Remada com Apoio no Peito
         sets: 4,
         targetRepsMin: 8,
-        targetRepsMax: 12,
-        defaultLoadKg: 70,
+        targetRepsMax: 10,
+        defaultLoadKg: 45,
         restSec: 120,
-        cadence: { eccentricSec: 3, bottomPauseSec: 1, concentricSec: 1, topPauseSec: 0 },
+        cadence: { eccentricSec: 3, bottomPauseSec: 0, concentricSec: 1, topPauseSec: 1 },
         audioCycles: 10,
       },
       {
         id: 'we-15',
-        exerciseId: 'ex-7', // Remada Unilateral
+        exerciseId: 'ex-3', // Crucifixo na Polia (Crossover)
         sets: 3,
-        targetRepsMin: 8,
+        targetRepsMin: 10,
         targetRepsMax: 12,
-        defaultLoadKg: 35,
-        restSec: 120,
+        defaultLoadKg: 15,
+        restSec: 90,
         cadence: { eccentricSec: 3, bottomPauseSec: 1, concentricSec: 1, topPauseSec: 0 },
-        audioCycles: 10,
+        audioCycles: 12,
       },
       {
         id: 'we-16',
-        exerciseId: 'ex-11', // Desenvolvimento Halteres
+        exerciseId: 'ex-13', // Face Pull
         sets: 3,
-        targetRepsMin: 8,
-        targetRepsMax: 12,
-        defaultLoadKg: 25,
-        restSec: 120,
-        cadence: { eccentricSec: 2, bottomPauseSec: 1, concentricSec: 1, topPauseSec: 0 },
-        audioCycles: 10,
+        targetRepsMin: 12,
+        targetRepsMax: 15,
+        defaultLoadKg: 18,
+        restSec: 75,
+        cadence: { eccentricSec: 3, bottomPauseSec: 0, concentricSec: 1, topPauseSec: 1 },
+        audioCycles: 15,
       },
       {
         id: 'we-17',
-        exerciseId: 'ex-15', // Rosca Alternada
+        exerciseId: 'ex-16', // Rosca Martelo
         sets: 3,
         targetRepsMin: 10,
-        targetRepsMax: 15,
-        defaultLoadKg: 16,
-        restSec: 90,
-        cadence: { eccentricSec: 2, bottomPauseSec: 0, concentricSec: 1, topPauseSec: 1 },
+        targetRepsMax: 12,
+        defaultLoadKg: 12,
+        restSec: 75,
+        cadence: { eccentricSec: 3, bottomPauseSec: 0, concentricSec: 1, topPauseSec: 1 },
         audioCycles: 12,
       },
       {
         id: 'we-18',
-        exerciseId: 'ex-18', // Tríceps Polia
+        exerciseId: 'ex-18', // Tríceps na Polia (Pushdown)
         sets: 3,
         targetRepsMin: 10,
-        targetRepsMax: 15,
-        defaultLoadKg: 30,
-        restSec: 90,
-        cadence: { eccentricSec: 2, bottomPauseSec: 0, concentricSec: 1, topPauseSec: 1 },
+        targetRepsMax: 12,
+        defaultLoadKg: 22,
+        restSec: 75,
+        cadence: { eccentricSec: 3, bottomPauseSec: 0, concentricSec: 1, topPauseSec: 1 },
         audioCycles: 12,
       },
     ],
@@ -568,73 +610,62 @@ export const seedWorkouts = [
   {
     id: 'wk-4',
     name: 'Inferior B',
-    dayLabel: 'Sexta-feira',
+    dayLabel: 'Domingo',
     exercises: [
       {
         id: 'we-19',
-        exerciseId: 'ex-25', // Levantamento Terra
-        sets: 3,
-        targetRepsMin: 5,
-        targetRepsMax: 8,
-        defaultLoadKg: 120,
-        restSec: 240,
-        cadence: { eccentricSec: 3, bottomPauseSec: 1, concentricSec: 1, topPauseSec: 0 },
-        audioCycles: 6,
-      },
-      {
-        id: 'we-20',
-        exerciseId: 'ex-23', // Cadeira Extensora
+        exerciseId: 'ex-39', // Agachamento Hack Machine / Smith
         sets: 4,
-        targetRepsMin: 12,
-        targetRepsMax: 20,
-        defaultLoadKg: 70,
-        restSec: 120,
-        cadence: { eccentricSec: 2, bottomPauseSec: 1, concentricSec: 1, topPauseSec: 0 },
-        audioCycles: 15,
-      },
-      {
-        id: 'we-21',
-        exerciseId: 'ex-24', // Afundo
-        sets: 3,
-        targetRepsMin: 10,
-        targetRepsMax: 15,
-        defaultLoadKg: 20,
-        restSec: 180,
+        targetRepsMin: 8,
+        targetRepsMax: 10,
+        defaultLoadKg: 60,
+        restSec: 150,
         cadence: { eccentricSec: 3, bottomPauseSec: 1, concentricSec: 1, topPauseSec: 0 },
         audioCycles: 10,
       },
       {
-        id: 'we-22',
-        exerciseId: 'ex-28', // Mesa Flexora Sentado
-        sets: 3,
+        id: 'we-20',
+        exerciseId: 'ex-40', // Cadeira Flexora
+        sets: 4,
         targetRepsMin: 10,
-        targetRepsMax: 15,
-        defaultLoadKg: 65,
-        restSec: 120,
-        cadence: { eccentricSec: 2, bottomPauseSec: 1, concentricSec: 1, topPauseSec: 0 },
+        targetRepsMax: 12,
+        defaultLoadKg: 40,
+        restSec: 90,
+        cadence: { eccentricSec: 3, bottomPauseSec: 0, concentricSec: 1, topPauseSec: 1 },
         audioCycles: 12,
       },
       {
-        id: 'we-23',
-        exerciseId: 'ex-30', // Glute Kickback
+        id: 'we-21',
+        exerciseId: 'ex-41', // Cadeira Abdutora
         sets: 3,
         targetRepsMin: 12,
-        targetRepsMax: 20,
-        defaultLoadKg: 20,
-        restSec: 90,
-        cadence: { eccentricSec: 2, bottomPauseSec: 1, concentricSec: 1, topPauseSec: 1 },
+        targetRepsMax: 15,
+        defaultLoadKg: 45,
+        restSec: 75,
+        cadence: { eccentricSec: 3, bottomPauseSec: 0, concentricSec: 1, topPauseSec: 1 },
         audioCycles: 15,
       },
       {
-        id: 'we-24',
+        id: 'we-22',
         exerciseId: 'ex-32', // Panturrilha Sentado
         sets: 4,
         targetRepsMin: 12,
-        targetRepsMax: 20,
-        defaultLoadKg: 80,
-        restSec: 90,
-        cadence: { eccentricSec: 2, bottomPauseSec: 1, concentricSec: 1, topPauseSec: 1 },
+        targetRepsMax: 15,
+        defaultLoadKg: 45,
+        restSec: 75,
+        cadence: { eccentricSec: 3, bottomPauseSec: 1, concentricSec: 1, topPauseSec: 0 },
         audioCycles: 15,
+      },
+      {
+        id: 'we-23',
+        exerciseId: 'ex-33', // Prancha Abdominal (Plank)
+        sets: 3,
+        targetRepsMin: 10,
+        targetRepsMax: 12,
+        defaultLoadKg: 0,
+        restSec: 60,
+        cadence: { eccentricSec: 3, bottomPauseSec: 1, concentricSec: 1, topPauseSec: 0 },
+        audioCycles: 10,
       },
     ],
   },

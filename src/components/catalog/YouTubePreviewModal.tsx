@@ -1,9 +1,10 @@
 /**
- * Modal discreto de preview de execução (YouTube mudo recortado)
+ * Modal minimalista de preview de execução (Postura)
+ * Suporta YouTube (youtube-nocookie sem overlays) e links diretos .mp4 / .webm
  */
 
 import { X, Loader2 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Exercise } from '../../types';
 import { cn } from '../../utils/cn';
 
@@ -13,111 +14,128 @@ interface YouTubePreviewModalProps {
   onClose: () => void;
 }
 
-const YOUTUBE_ORIGIN = 'https://www.youtube.com';
+const YOUTUBE_NOCOOKIE_ORIGIN = 'https://www.youtube-nocookie.com';
+const DIRECT_VIDEO_PATTERN = /\.(mp4|webm)(\?.*)?$/i;
+
+function isDirectVideoUrl(value: string): boolean {
+  return DIRECT_VIDEO_PATTERN.test(value.trim());
+}
+
+function buildYouTubeEmbedUrl(exercise: Exercise): string {
+  const youtubeId = encodeURIComponent((exercise.youtubeId ?? '').trim());
+  const start = exercise.previewStartSec ?? 0;
+  const end = exercise.previewEndSec ?? start + 30;
+  return `${YOUTUBE_NOCOOKIE_ORIGIN}/embed/${youtubeId}?autoplay=1&mute=1&controls=0&disablekb=1&fs=0&modestbranding=1&rel=0&iv_load_policy=3&cc_load_policy=0&playsinline=1&loop=1&playlist=${youtubeId}&start=${start}&end=${end}`;
+}
 
 export function YouTubePreviewModal({ exercise, isOpen, onClose }: YouTubePreviewModalProps) {
-  const iframeRef = useRef<HTMLIFrameElement>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
 
+  const mediaSource = exercise?.youtubeId?.trim() ?? '';
+  const isDirectVideo = mediaSource ? isDirectVideoUrl(mediaSource) : false;
+
   useEffect(() => {
-    if (!isOpen || !exercise?.youtubeId) {
-      setIsLoading(true);
-      setHasError(false);
+    if (!isOpen || !mediaSource) {
+      setIsLoading(false);
+      setHasError(!mediaSource);
       return;
     }
 
     setIsLoading(true);
     setHasError(false);
+  }, [isOpen, mediaSource]);
 
-    const iframe = iframeRef.current;
-    if (iframe) {
-      const start = exercise.previewStartSec || 0;
-      const end = exercise.previewEndSec || start + 30;
-      iframe.src = `${YOUTUBE_ORIGIN}/embed/${exercise.youtubeId}?autoplay=1&mute=1&controls=0&start=${start}&end=${end}&rel=0&modestbranding=1&iv_load_policy=3`;
-    }
-  }, [isOpen, exercise]);
-
-  const handleLoad = () => {
-    setIsLoading(false);
-  };
-
-  const handleError = () => {
-    setIsLoading(false);
-    setHasError(true);
-  };
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen || !exercise) return null;
 
+  const embedUrl = mediaSource && !isDirectVideo ? buildYouTubeEmbedUrl(exercise) : '';
+
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0E1111]/85 backdrop-blur-sm p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-labelledby="preview-title"
     >
       <div
-        className="relative w-full max-w-md bg-surface rounded-xl border border-border-subtle overflow-hidden"
+        className="relative w-full max-w-md rounded-xl border border-border-subtle bg-surface overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
-        <div className="flex items-center justify-between p-3 border-b border-border-subtle">
-          <h2 id="preview-title" className="font-medium text-primary truncate pr-4">
-            Preview: {exercise.name}
+        {/* Minimalist Header */}
+        <div className="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-border-subtle">
+          <h2 id="preview-title" className="text-sm font-semibold text-text-primary truncate">
+            {exercise.name}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="flex-shrink-0 p-1.5 rounded-lg hover:bg-elevated transition-colors text-secondary hover:text-primary"
+            className="flex-shrink-0 flex items-center justify-center min-h-[44px] min-w-[44px] -mr-2 rounded-lg text-text-secondary hover:bg-surface-elevated hover:text-text-primary transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-[#2DD4BF]/50"
             aria-label="Fechar preview"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" strokeWidth={1.75} />
           </button>
         </div>
 
-        {/* Video Area */}
-        <div className="relative aspect-video bg-bg-primary overflow-hidden">
-          {isLoading && (
-            <div className="absolute inset-0 flex items-center justify-center">
-              <Loader2 className="w-8 h-8 text-accent-primary animate-spin" />
+        {/* Clean Video Viewport */}
+        <div className="relative aspect-video w-full overflow-hidden bg-[#0E1111]">
+          {isLoading && !hasError && (
+            <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#0E1111]">
+              <Loader2 className="w-7 h-7 text-accent animate-spin" strokeWidth={1.75} />
             </div>
           )}
 
-          {hasError && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center">
-              <svg className="w-12 h-12 text-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                <rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18" />
-                <line x1="7" y1="2" x2="7" y2="22" />
-                <path d="M2 12h20" />
-                <path d="M2 7h20" />
-                <path d="M2 17h20" />
-              </svg>
-              <p className="text-secondary text-sm">Preview não disponível</p>
-              <p className="text-secondary/60 text-xs">Este exercício não possui vídeo de referência</p>
+          {hasError || !mediaSource ? (
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 p-4 text-center">
+              <p className="text-sm font-medium text-text-secondary">Preview indisponível</p>
+              <p className="text-xs text-text-secondary/70">
+                Este exercício não possui vídeo de referência.
+              </p>
             </div>
+          ) : isDirectVideo ? (
+            <video
+              key={mediaSource}
+              src={mediaSource}
+              autoPlay
+              loop
+              muted
+              playsInline
+              onLoadedData={() => setIsLoading(false)}
+              onError={() => {
+                setIsLoading(false);
+                setHasError(true);
+              }}
+              className={cn(
+                'h-full w-full object-cover transition-opacity duration-150',
+                isLoading ? 'opacity-0' : 'opacity-100',
+              )}
+            />
+          ) : (
+            <iframe
+              key={embedUrl}
+              src={embedUrl}
+              title={`Preview de ${exercise.name}`}
+              allow="autoplay; encrypted-media; picture-in-picture"
+              onLoad={() => setIsLoading(false)}
+              onError={() => {
+                setIsLoading(false);
+                setHasError(true);
+              }}
+              className={cn(
+                'absolute inset-0 h-full w-full border-0 pointer-events-none scale-[1.35] object-cover transition-opacity duration-150',
+                isLoading ? 'opacity-0' : 'opacity-100',
+              )}
+            />
           )}
-
-          <iframe
-            ref={iframeRef}
-            className={cn(
-              'absolute inset-0 w-full h-full border-0',
-              isLoading || hasError ? 'opacity-0 pointer-events-none' : 'opacity-100'
-            )}
-            title={`Preview de ${exercise.name}`}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowFullScreen
-            onLoad={handleLoad}
-            onError={handleError}
-            src=""
-          />
-        </div>
-
-        {/* Footer info */}
-        <div className="px-3 py-2 border-t border-border-subtle bg-elevated/50">
-          <p className="text-xs text-secondary text-center">
-            Vídeo mudo • Recorte automático • Toque fora para fechar
-          </p>
         </div>
       </div>
     </div>
