@@ -8,12 +8,12 @@
 ## Fase 1 — Fundação, Design System e Contratos [SOLO]
 - **Responsável:** Antigravity (modelo forte de front/arquitetura)
 - **Escopo:**
-  - [ ] Inicializar projeto Vite + React + TypeScript + Tailwind v4
-  - [ ] Configurar `src/styles/tokens.css` com paleta oficial e fontes (`Inter` + `JetBrains Mono`)
-  - [ ] Criar todos os tipos em `src/types/index.ts` conforme `SPEC.md`
-  - [ ] Criar camada de storage em `src/storage/localStore.ts`
-  - [ ] Popular catálogo inicial (`src/data/seedExercises.ts`) e treinos base (`Superior A`, `Inferior A`, `Superior B`, `Inferior B`)
-  - [ ] Criar shell de navegação *mobile-first* (barra inferior: Treinos, Catálogo, Histórico, Ajustes)
+  - [x] Inicializar projeto Vite + React + TypeScript + Tailwind v4
+  - [x] Configurar `src/styles/tokens.css` com paleta oficial e fontes (`Inter` + `JetBrains Mono`)
+  - [x] Criar todos os tipos em `src/types/index.ts` conforme `SPEC.md`
+  - [x] Criar camada de storage em `src/storage/localStore.ts`
+  - [x] Popular catálogo inicial (`src/data/seedExercises.ts`) e treinos base (`Superior A`, `Inferior A`, `Superior B`, `Inferior B`)
+  - [x] Criar shell de navegação *mobile-first* (barra inferior: Treinos, Catálogo, Histórico, Ajustes)
 - **Checkpoint:** App navegável, visual limpo sem cara de IA, `tsc --noEmit` e `npm run build` passando.
 
 ## Fase 2A — Hub de Treinos, Catálogo e Busca [PARALELO]
