@@ -1,10 +1,11 @@
 /**
  * Modal minimalista de preview de execução (Postura)
- * Suporta YouTube (youtube-nocookie sem overlays) e links diretos .mp4 / .webm
+ * Suporta YouTube (embed limpo com recorte) e links diretos .mp4 / .webm
+ * Inclui ajuste fino de tempo inicial (-5s/+5s) para recalibração
  */
 
-import { X, Loader2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { X, Loader2, Minus, Plus } from 'lucide-react';
+import { useEffect, useState, useCallback } from 'react';
 import type { Exercise } from '../../types';
 import { cn } from '../../utils/cn';
 
@@ -14,26 +15,35 @@ interface YouTubePreviewModalProps {
   onClose: () => void;
 }
 
-const YOUTUBE_NOCOOKIE_ORIGIN = 'https://www.youtube-nocookie.com';
+const YOUTUBE_EMBED_ORIGIN = 'https://www.youtube.com';
 const DIRECT_VIDEO_PATTERN = /\.(mp4|webm)(\?.*)?$/i;
 
 function isDirectVideoUrl(value: string): boolean {
   return DIRECT_VIDEO_PATTERN.test(value.trim());
 }
 
-function buildYouTubeEmbedUrl(exercise: Exercise): string {
+function buildYouTubeEmbedUrl(exercise: Exercise, startOffsetSec = 0): string {
   const youtubeId = encodeURIComponent((exercise.youtubeId ?? '').trim());
-  const start = exercise.previewStartSec ?? 0;
-  const end = exercise.previewEndSec ?? start + 30;
-  return `${YOUTUBE_NOCOOKIE_ORIGIN}/embed/${youtubeId}?autoplay=1&mute=1&controls=0&disablekb=1&fs=0&modestbranding=1&rel=0&iv_load_policy=3&cc_load_policy=0&playsinline=1&loop=1&playlist=${youtubeId}&start=${start}&end=${end}`;
+  const baseStart = exercise.previewStartSec ?? 0;
+  const start = Math.max(0, baseStart + startOffsetSec);
+  const end = exercise.previewEndSec ?? baseStart + 30;
+  // Parâmetros para preview limpo: autoplay COM ÁUDIO, sem controles, sem overlays, loop no próprio vídeo
+  return `${YOUTUBE_EMBED_ORIGIN}/embed/${youtubeId}?autoplay=1&mute=0&controls=0&disablekb=1&fs=0&modestbranding=1&rel=0&iv_load_policy=3&cc_load_policy=0&playsinline=1&loop=1&playlist=${youtubeId}&start=${start}&end=${end}`;
 }
 
 export function YouTubePreviewModal({ exercise, isOpen, onClose }: YouTubePreviewModalProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
+  const [startOffsetSec, setStartOffsetSec] = useState(0);
 
   const mediaSource = exercise?.youtubeId?.trim() ?? '';
   const isDirectVideo = mediaSource ? isDirectVideoUrl(mediaSource) : false;
+
+  const adjustStartOffset = useCallback((delta: number) => {
+    setStartOffsetSec((prev) => Math.max(-baseStart, prev + delta));
+  }, []);
+
+  const baseStart = exercise?.previewStartSec ?? 0;
 
   useEffect(() => {
     if (!isOpen || !mediaSource) {
@@ -44,7 +54,7 @@ export function YouTubePreviewModal({ exercise, isOpen, onClose }: YouTubePrevie
 
     setIsLoading(true);
     setHasError(false);
-  }, [isOpen, mediaSource]);
+  }, [isOpen, mediaSource, startOffsetSec]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -57,7 +67,7 @@ export function YouTubePreviewModal({ exercise, isOpen, onClose }: YouTubePrevie
 
   if (!isOpen || !exercise) return null;
 
-  const embedUrl = mediaSource && !isDirectVideo ? buildYouTubeEmbedUrl(exercise) : '';
+  const embedUrl = mediaSource && !isDirectVideo ? buildYouTubeEmbedUrl(exercise, startOffsetSec) : '';
 
   return (
     <div
@@ -120,21 +130,46 @@ export function YouTubePreviewModal({ exercise, isOpen, onClose }: YouTubePrevie
               )}
             />
           ) : (
-            <iframe
-              key={embedUrl}
-              src={embedUrl}
-              title={`Preview de ${exercise.name}`}
-              allow="autoplay; encrypted-media; picture-in-picture"
-              onLoad={() => setIsLoading(false)}
-              onError={() => {
-                setIsLoading(false);
-                setHasError(true);
-              }}
-              className={cn(
-                'absolute inset-0 h-full w-full border-0 pointer-events-none scale-[1.35] object-cover transition-opacity duration-150',
-                isLoading ? 'opacity-0' : 'opacity-100',
-              )}
-            />
+            <>
+              <iframe
+                key={embedUrl}
+                src={embedUrl}
+                title={`Preview de ${exercise.name}`}
+                allow="autoplay; encrypted-media; picture-in-picture"
+                onLoad={() => setIsLoading(false)}
+                onError={() => {
+                  setIsLoading(false);
+                  setHasError(true);
+                }}
+                className={cn(
+                  'absolute inset-0 h-full w-full border-0 pointer-events-none scale-[1.35] object-cover transition-opacity duration-150',
+                  isLoading ? 'opacity-0' : 'opacity-100',
+                )}
+              />
+              {/* Time adjustment controls for YouTube videos */}
+              <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-2 z-20">
+                <button
+                  type="button"
+                  onClick={() => adjustStartOffset(-5)}
+                  disabled={startOffsetSec <= -baseStart}
+                  className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg bg-surface/90 backdrop-blur-sm border border-border-subtle text-text-secondary hover:text-text-primary hover:bg-surface-elevated transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-1 focus-visible:ring-[#2DD4BF]/50"
+                  aria-label="Recuar 5 segundos"
+                >
+                  <Minus className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                </button>
+                <span className="px-2 py-1 text-xs font-mono tabular-nums text-text-primary bg-surface/90 backdrop-blur-sm border border-border-subtle rounded-lg min-w-[3.5rem] text-center">
+                  {startOffsetSec >= 0 ? '+' : ''}{startOffsetSec}s
+                </span>
+                <button
+                  type="button"
+                  onClick={() => adjustStartOffset(5)}
+                  className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg bg-surface/90 backdrop-blur-sm border border-border-subtle text-text-secondary hover:text-text-primary hover:bg-surface-elevated transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-[#2DD4BF]/50"
+                  aria-label="Avançar 5 segundos"
+                >
+                  <Plus className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                </button>
+              </div>
+            </>
           )}
         </div>
       </div>

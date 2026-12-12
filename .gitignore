@@ -3,3 +3,22 @@ dist
 dist-ssr
 *.local
 .DS_Store
+
+# Environment files (never commit secrets)
+.env
+.env.local
+.env.*.local
+# Orquestração interna, specs e arquivos de agentes (vibe-coding)
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+SPEC.md
+PLAN.md
+TODO.md
+.claude/
+.cursor/
+.codex/
+.antigravity/
+.agency-agents/
+auditory/
+audit/

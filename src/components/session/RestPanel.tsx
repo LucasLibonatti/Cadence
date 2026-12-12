@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { Check, Minus, Plus, RotateCcw, SkipForward } from 'lucide-react';
+import { useEffect, useRef, useState, useMemo } from 'react';
+import { Check, Minus, Plus, RotateCcw, SkipForward, RotateCcw as RefreshIcon } from 'lucide-react';
 import type { EffortLevel } from '../../types';
 
 export interface RestLogDraft {
@@ -40,6 +40,15 @@ function formatClock(totalSeconds: number): string {
   return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 }
 
+// Smart step calculation: 2.5kg when < 25kg, 5kg when >= 25kg
+function getSmartStep(loadKg: number): number {
+  return loadKg < 25 ? 2.5 : 5;
+}
+
+function roundToStep(value: number, step: number): number {
+  return Math.round(value / step) * step;
+}
+
 export function RestPanel({
   restSec,
   setNumber,
@@ -53,10 +62,50 @@ export function RestPanel({
   onConfirmSet,
   onDiscardAndRetry,
 }: RestPanelProps) {
-  const [loadKg, setLoadKg] = useState<number>(Math.max(0, Math.round(initialLoadKg)));
+  const [loadKg, setLoadKg] = useState<number>(Math.max(0, Math.round(initialLoadKg * 2) / 2)); // Support 0.5kg increments
   const [repsDone, setRepsDone] = useState<number>(Math.max(0, Math.round(initialRepsDone)));
   const [effort, setEffort] = useState<EffortLevel>(stoppedEarly ? 'falha' : 'no_alvo');
   const [note, setNote] = useState<string>('');
+  const [useSmartStep, setUseSmartStep] = useState(true);
+  const [isEditingLoad, setIsEditingLoad] = useState(false);
+  const [editLoadValue, setEditLoadValue] = useState('');
+
+  const smartStep = useMemo(() => getSmartStep(loadKg), [loadKg]);
+
+  const handleLoadChange = (delta: number) => {
+    setLoadKg((prev) => {
+      const step = useSmartStep ? getSmartStep(prev) : 1;
+      const next = Math.max(0, Math.min(500, roundToStep(prev + delta * step, step)));
+      return next;
+    });
+  };
+
+  const handleLoadInputFocus = () => {
+    setEditLoadValue(loadKg.toString());
+    setIsEditingLoad(true);
+  };
+
+  const handleLoadInputBlur = () => {
+    const parsed = parseFloat(editLoadValue);
+    if (!isNaN(parsed) && parsed >= 0 && parsed <= 500) {
+      const step = useSmartStep ? getSmartStep(parsed) : 0.5;
+      setLoadKg(roundToStep(parsed, step));
+    }
+    setIsEditingLoad(false);
+  };
+
+  const handleLoadInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setEditLoadValue(e.target.value);
+  };
+
+  const handleLoadInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.currentTarget.blur();
+    } else if (e.key === 'Escape') {
+      setEditLoadValue(loadKg.toString());
+      e.currentTarget.blur();
+    }
+  };
 
   const safeRestSec = Math.max(0, restSec);
   const [remainingSec, setRemainingSec] = useState<number>(safeRestSec);
@@ -158,33 +207,67 @@ export function RestPanel({
           )}
         </div>
 
-        {/* 1. Load Stepper (1 kg steps) */}
+        {/* 1. Load Stepper (Smart steps + Direct input) */}
         <div className="flex items-center justify-between gap-3 rounded-[10px] border border-border-subtle bg-bg p-2.5">
-          <div className="pl-1.5">
+          <div className="pl-1.5 flex items-center gap-2">
             <p className="text-[11px] font-medium uppercase tracking-wider text-text-secondary">
               Carga
             </p>
-            <p className="telemetry-num text-xl font-semibold text-text-primary">
-              {loadKg} <span className="text-xs font-normal text-text-secondary">kg</span>
-            </p>
+            {isEditingLoad ? (
+              <input
+                type="number"
+                value={editLoadValue}
+                onChange={handleLoadInputChange}
+                onBlur={handleLoadInputBlur}
+                onKeyDown={handleLoadInputKeyDown}
+                onFocus={(e) => e.target.select()}
+                min="0"
+                max="500"
+                step="0.5"
+                inputMode="decimal"
+                className="w-20 px-2 py-1.5 rounded-[6px] bg-bg border border-accent-primary text-text-primary text-lg font-mono tabular-nums text-center focus:outline-none"
+                autoComplete="off"
+                ref={(el) => el?.focus()}
+              />
+            ) : (
+              <button
+                type="button"
+                onClick={handleLoadInputFocus}
+                className="min-w-[4rem] px-2 py-1.5 rounded-[6px] bg-surface border border-border-subtle text-text-primary text-lg font-mono tabular-nums text-center hover:bg-surface-elevated transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-[#2DD4BF]/50"
+              >
+                {loadKg} <span className="text-xs font-normal text-text-secondary ml-1">kg</span>
+              </button>
+            )}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
-              onClick={() => setLoadKg((prev) => Math.max(0, prev - 1))}
-              aria-label="Diminuir carga em 1 kg"
-              className="flex h-12 w-12 items-center justify-center rounded-[10px] border border-border-subtle bg-surface text-text-primary transition-colors hover:bg-surface-elevated active:border-accent"
+              onClick={() => handleLoadChange(-1)}
+              disabled={isEditingLoad}
+              aria-label={`Diminuir carga em ${useSmartStep ? smartStep : 1} kg`}
+              className="flex h-12 w-12 items-center justify-center rounded-[10px] border border-border-subtle bg-surface text-text-primary transition-colors hover:bg-surface-elevated active:border-accent disabled:opacity-40"
             >
               <Minus size={20} strokeWidth={1.75} aria-hidden="true" />
             </button>
             <button
               type="button"
-              onClick={() => setLoadKg((prev) => prev + 1)}
-              aria-label="Aumentar carga em 1 kg"
-              className="flex h-12 w-12 items-center justify-center rounded-[10px] border border-border-subtle bg-surface text-text-primary transition-colors hover:bg-surface-elevated active:border-accent"
+              onClick={() => handleLoadChange(1)}
+              disabled={isEditingLoad}
+              aria-label={`Aumentar carga em ${useSmartStep ? smartStep : 1} kg`}
+              className="flex h-12 w-12 items-center justify-center rounded-[10px] border border-border-subtle bg-surface text-text-primary transition-colors hover:bg-surface-elevated active:border-accent disabled:opacity-40"
             >
               <Plus size={20} strokeWidth={1.75} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setUseSmartStep(!useSmartStep)}
+              disabled={isEditingLoad}
+              className="flex h-12 w-12 items-center justify-center rounded-[10px] border border-border-subtle bg-surface text-text-secondary transition-colors hover:bg-surface-elevated hover:text-text-primary disabled:opacity-40"
+              aria-label={useSmartStep ? 'Passo fixo 1kg' : `Passo inteligente (${smartStep}kg)`}
+              title={useSmartStep ? 'Passo: Auto (2.5/5kg)' : 'Passo: 1kg'}
+            >
+              <RefreshIcon size={18} strokeWidth={1.75} aria-hidden="true" />
             </button>
           </div>
         </div>

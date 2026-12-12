@@ -2,8 +2,8 @@
  * Editor de exercício dentro do treino (inline)
  */
 
-import { ChevronUp, ChevronDown, Trash2, GripVertical, Dumbbell } from 'lucide-react';
-import { useState, useRef, useEffect } from 'react';
+import { ChevronUp, ChevronDown, Trash2, GripVertical, Dumbbell, RotateCcw as RefreshIcon } from 'lucide-react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import type { WorkoutExercise, Exercise } from '../../types';
 import { getMuscleGroupLabel, getMuscleGroupColor } from '../../utils/muscleGroups';
 
@@ -16,6 +16,15 @@ interface WorkoutExerciseEditorProps {
   onReorder: (fromIndex: number, toIndex: number) => void;
   onDelete: () => void;
   onUpdate: (workoutExerciseId: string, updates: Partial<WorkoutExercise>) => void;
+}
+
+// Smart step calculation: 2.5kg when < 25kg, 5kg when >= 25kg
+function getSmartStep(loadKg: number): number {
+  return loadKg < 25 ? 2.5 : 5;
+}
+
+function roundToStep(value: number, step: number): number {
+  return Math.round(value / step) * step;
 }
 
 export function WorkoutExerciseEditor({
@@ -32,7 +41,12 @@ export function WorkoutExerciseEditor({
   const [isEditingExercise, setIsEditingExercise] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [showExerciseSelector, setShowExerciseSelector] = useState(false);
+  const [useSmartStep, setUseSmartStep] = useState(true);
+  const [isEditingLoad, setIsEditingLoad] = useState(false);
+  const [editLoadValue, setEditLoadValue] = useState('');
   const selectorRef = useRef<HTMLDivElement>(null);
+
+  const smartStep = useMemo(() => getSmartStep(workoutExercise.defaultLoadKg), [workoutExercise.defaultLoadKg]);
 
   // Close selector when clicking outside
   useEffect(() => {
@@ -82,6 +96,39 @@ export function WorkoutExerciseEditor({
       onUpdate(workoutExercise.id, {
         cadence: { ...workoutExercise.cadence, [field]: num },
       });
+    }
+  };
+
+  const handleLoadChange = (delta: number) => {
+    const step = useSmartStep ? getSmartStep(workoutExercise.defaultLoadKg) : 1;
+    const next = Math.max(0, Math.min(500, roundToStep(workoutExercise.defaultLoadKg + delta * step, step)));
+    onUpdate(workoutExercise.id, { defaultLoadKg: next });
+  };
+
+  const handleLoadInputFocus = () => {
+    setEditLoadValue(workoutExercise.defaultLoadKg.toString());
+    setIsEditingLoad(true);
+  };
+
+  const handleLoadInputBlur = () => {
+    const parsed = parseFloat(editLoadValue);
+    if (!isNaN(parsed) && parsed >= 0 && parsed <= 500) {
+      const step = useSmartStep ? getSmartStep(parsed) : 0.5;
+      onUpdate(workoutExercise.id, { defaultLoadKg: roundToStep(parsed, step) });
+    }
+    setIsEditingLoad(false);
+  };
+
+  const handleLoadInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setEditLoadValue(e.target.value);
+  };
+
+  const handleLoadInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.currentTarget.blur();
+    } else if (e.key === 'Escape') {
+      setEditLoadValue(workoutExercise.defaultLoadKg.toString());
+      e.currentTarget.blur();
     }
   };
 
@@ -232,15 +279,32 @@ export function WorkoutExerciseEditor({
           <div className="grid grid-cols-3 gap-3">
             <div>
               <label className="block text-xs text-secondary mb-1">Carga (kg)</label>
-              <input
-                type="number"
-                value={workoutExercise.defaultLoadKg}
-                onChange={(e) => handleNumberChange('defaultLoadKg', e.target.value)}
-                min="0"
-                max="500"
-                step="0.5"
-                className="w-full px-3 py-2 rounded-lg bg-bg-primary border border-border-subtle focus:border-accent-primary text-primary text-sm text-center font-mono tabular-nums"
-              />
+              <div className="relative">
+                {isEditingLoad ? (
+                  <input
+                    type="number"
+                    value={editLoadValue}
+                    onChange={handleLoadInputChange}
+                    onBlur={handleLoadInputBlur}
+                    onKeyDown={handleLoadInputKeyDown}
+                    onFocus={(e) => e.target.select()}
+                    min="0"
+                    max="500"
+                    step="0.5"
+                    inputMode="decimal"
+                    className="w-full px-3 py-2 rounded-lg bg-bg-primary border border-accent-primary text-primary text-sm text-center font-mono tabular-nums focus:outline-none"
+                    ref={(el) => el?.focus()}
+                  />
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleLoadInputFocus}
+                    className="w-full px-3 py-2 rounded-lg bg-surface border border-border-subtle text-primary text-sm font-mono tabular-nums text-center hover:bg-surface-elevated transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-[#2DD4BF]/50"
+                  >
+                    {workoutExercise.defaultLoadKg}
+                  </button>
+                )}
+              </div>
             </div>
             <div>
               <label className="block text-xs text-secondary mb-1">Descanso (s)</label>
@@ -265,6 +329,41 @@ export function WorkoutExerciseEditor({
                 className="w-full px-3 py-2 rounded-lg bg-bg-primary border border-border-subtle focus:border-accent-primary text-primary text-sm text-center font-mono tabular-nums"
               />
             </div>
+          </div>
+
+          {/* Smart Step Toggle for Load */}
+          <div className="flex items-center justify-start gap-2">
+            <button
+              type="button"
+              onClick={() => handleLoadChange(-1)}
+              disabled={isEditingLoad}
+              aria-label={`Diminuir carga em ${useSmartStep ? smartStep : 1} kg`}
+              className="flex h-10 w-10 items-center justify-center rounded-[8px] border border-border-subtle bg-surface text-text-primary transition-colors hover:bg-surface-elevated active:border-accent disabled:opacity-40"
+            >
+              <ChevronDown className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => handleLoadChange(1)}
+              disabled={isEditingLoad}
+              aria-label={`Aumentar carga em ${useSmartStep ? smartStep : 1} kg`}
+              className="flex h-10 w-10 items-center justify-center rounded-[8px] border border-border-subtle bg-surface text-text-primary transition-colors hover:bg-surface-elevated active:border-accent disabled:opacity-40"
+            >
+              <ChevronUp className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setUseSmartStep(!useSmartStep)}
+              disabled={isEditingLoad}
+              className="flex h-10 w-10 items-center justify-center rounded-[8px] border border-border-subtle bg-surface text-text-secondary transition-colors hover:bg-surface-elevated hover:text-text-primary disabled:opacity-40"
+              aria-label={useSmartStep ? 'Passo fixo 1kg' : `Passo inteligente (${smartStep}kg)`}
+              title={useSmartStep ? 'Passo: Auto (2.5/5kg)' : 'Passo: 1kg'}
+            >
+              <RefreshIcon size={18} strokeWidth={1.75} aria-hidden="true" />
+            </button>
+            <span className="text-xs text-text-secondary px-2">
+              {useSmartStep ? `Auto (${smartStep}kg)` : '1kg'}
+            </span>
           </div>
 
           {/* Row 3: Cadence Config */}
