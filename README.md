@@ -1,187 +1,132 @@
-# Cadence
+# Cadence — Treino de Força Guiado por Áudio em Onda
 
-**Treino de força guiado por áudio em onda e registro determinístico de cargas.**  
-PWA offline-first, mobile-first, sem dependências de backend ou IA.
+[![React 19](https://img.shields.io/badge/React-19-149ECA?style=flat-square)](https://react.dev/)
+[![PWA Offline-First](https://img.shields.io/badge/PWA-Offline--First-2DD4BF?style=flat-square)](https://vite-pwa-org.netlify.app/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?style=flat-square)](https://www.typescriptlang.org/)
 
----
-
-## Problema
-
-Na academia, três atritos constantes atrapalham a progressão consistente:
-
-1. **Olhar a tela** — cronômetros visuais forçam desviar o foco da execução e da postura.
-2. **Perda de cadência** — sem guia sonoro contínuo, a velocidade das repetições varia (excêntrica apressada, pausa no alongamento pulada, contração incompleta).
-3. **Registro impreciso** — anotações manuais em papel ou apps genéricos geram dados ruidosos, dificultando análise de volume e progressão de carga.
-
-## Proposta de Valor
-
-**Guia sonoro contínuo em onda** via Web Audio API (síntese em tempo real, zero latência, zero arquivos de mídia) + **telemetria determinística offline** (localStorage, pronto para migração futura). O app roda 100% no navegador, instalável como PWA, funcional em modo avião.
+O **Cadence** é um PWA *offline-first* e *mobile-first* para treino de força que substitui cronômetros visuais por um **guia sonoro contínuo em onda** gerado em tempo real no navegador (Web Audio API), combinado com registro rápido de cargas e relatórios determinísticos em Markdown. Projetado para uso com uma mão na academia — inclusive em modo avião — sem backend, sem cadastro e sem dependência de arquivos de áudio externos.
 
 ---
 
 ## Funcionalidades Principais
 
-| Área | Detalhes |
-|------|----------|
-| **Síntese sonora em tempo real** | Onda Dó→Sol→Dó (261.63→392 Hz ou 130.81→196 Hz), formas senoidal/triangular, volume ajustável, delay pré-série (0–10s), bipes de fim de descanso. |
-| **Hub de treinos configurável** | Criação/edição de treinos semanais, reordenação por drag-handle, exercícios com séries, rep-alvo, carga padrão, descanso, cadência 4-fases (excêntrica, alongamento, concêntrica, contração) e ciclos de áudio. |
-| **Preview visual recortado** | YouTube embed limpo (`autoplay=1&mute=1&controls=0&modestbranding=1&rel=0&iv_load_policy=3&cc_load_policy=0&playsinline=1&loop=1&playlist=ID&start=S&end=E`), container `overflow-hidden` + `scale-[1.35]` oculta título/legenda/overlays. Ajuste fino `-5s/+5s` no modal para recalibrar ponto de início. |
-| **Registro rápido (3 toques no descanso)** | Painel de descanso com stepper inteligente de carga (2.5kg < 25kg, 5kg ≥ 25kg, toggle para 1kg), stepper de repetições, seletor de esforço 3-botões (Leve/No alvo/Falha), nota curta opcional. |
-| **Relatório determinístico em Markdown** | Sessão individual e semanal consolidado (volume total kg, ordem cronológica, separadores), copiável com um toque para planilhas/Notion/Obsidian. |
-| **PWA offline-first** | Service Worker `autoUpdate`, manifest `standalone` portrait, ícones SVG maskable, cache de fontes Google, `workbox` precache de assets. |
-| **Screen Wake Lock** | Mantém tela acesa durante a série (recupera automaticamente ao voltar de background). |
+- **Síntese sonora de cadência em tempo real:** gera uma onda contínua (Dó → Sol → Dó em `261,63–392 Hz` ou `130,81–196 Hz`) nas formas senoidal ou triangular, com controle de volume, contagem pré-série (`0–10s`) e bipes de fim de descanso — permitindo manter o tempo exato de cada fase da repetição sem olhar para a tela.
+- **Hub de treinos configurável:** monte e edite sua rotina semanal com reordenação de exercícios, séries, repetições-alvo, carga padrão, tempo de descanso e cadência de 4 fases (excêntrica, alongamento, concêntrica e contração).
+- **Catálogo de exercícios com preview visual:** acervo inicial com exercícios e treinos-base, busca e filtros por grupo muscular, criação de exercícios customizados e preview de postura com ajuste fino (`-5s` / `+5s`).
+- **Registro rápido no descanso:** ajuste carga com stepper inteligente (`2,5 kg` abaixo de `25 kg`, `5 kg` acima ou modo preciso de `1 kg`), repetições, nível de esforço (*Leve*, *No alvo*, *Falha*) e observação curta em poucos toques.
+- **Relatórios determinísticos em Markdown:** consolide cada sessão ou a semana inteira (volume total em kg e ordem cronológica) com cópia em um toque para Notion, Obsidian ou planilhas.
+- **PWA instalável + Screen Wake Lock:** funciona 100% offline em tela cheia (*standalone*) e mantém a tela acesa automaticamente durante a execução das séries.
 
 ---
 
-## Stack Técnica & Decisões de Arquitetura
+## Arquitetura & Decisões Técnicas
 
-| Camada | Escolha | Rationale |
-|--------|---------|-----------|
-| **Core** | React 18 + TypeScript (strict) + Vite | Ecossistema maduro, HMR rápido, tree-shaking nativo. |
-| **Estilo** | Tailwind CSS v4 (CSS-first, `@theme`) | Tokens de design como variáveis CSS nativas, zero runtime, bundle mínimo. |
-| **Ícones** | Lucide React (`strokeWidth={1.75}`) | Traço fino consistente com estética telemetria (Whoop/Linear/Teenage Engineering). |
-| **Áudio** | Web Audio API nativa (`AudioContext`, `OscillatorNode`, `GainNode`) | Síntese em tempo real, latência ~0ms, zero dependências pesadas, zero MP3. Motor isolado em `src/engine/audio/`. |
-| **Persistência** | `localStorage` com abstração `CadenceStore` | Local-first, migração futura para IndexedDB/Supabase/Firebase sem quebrar UI. Validação JSON + fallback seguro. |
-| **Offline** | `vite-plugin-pwa` (Workbox `generateSW`) | `registerType: 'autoUpdate'`, precache + runtime caching de fontes, `clientsClaim` + `skipWaiting`. |
-| **Tipografia** | Inter (UI) + JetBrains Mono (`font-variant-numeric: tabular-nums`) | Números não tremem em timers/cargas/cadências. |
-| **Testes** | Vitest (unit: audio engine, report generator) | Fast, ESM-native, compatível com Vite. |
+```mermaid
+flowchart LR
+    U["Navegador Mobile / PWA (React 19 + Vite 8)"] -->|"Cadência 4-fases"| AUDIO["CadenceAudioEngine (Web Audio API)"]
+    U -->|"Mantém tela ativa"| WL["Screen Wake Lock API"]
+    U <-->|"Treinos, Cargas e Histórico"| STORE["localStore (localStorage)"]
+    U -->|"Exportação 1-clique"| RPT["Gerador de Relatório Markdown"]
+    SW["Service Worker (Workbox)"] -.->|"Precache offline"| U
+```
 
-### Fronteiras de Arquitetura (Travadas)
+### Stack Principal
 
-- `src/types/index.ts` — Contratos de domínio (Exercise, Workout, SessionLog, CadenceConfig, AudioSettings). **Não alterar sem autorização.**
-- `src/styles/tokens.css` — Paleta, tipografia, raios, touch targets. **Não alterar sem autorização.**
-- `src/engine/audio/` — Isolamento total da Web Audio API. Nenhum componente React instancia `AudioContext` diretamente.
-- Validação obrigatória antes de commit: `npx tsc --noEmit && npm run build && npx vitest run`.
+| Camada | Tecnologias |
+| :--- | :--- |
+| **Frontend** | React 19, TypeScript (`strict`), Vite 8, Tailwind CSS v4, Lucide React |
+| **Motor de Áudio** | Web Audio API nativa (`AudioContext`, `OscillatorNode`, `GainNode`) isolada em `src/engine/audio/` + Screen Wake Lock API |
+| **Offline & PWA** | `vite-plugin-pwa` (Workbox `autoUpdate`, manifest `standalone`, precache de assets e cache de fontes) |
+| **Persistência** | `localStorage` encapsulado em `src/storage/localStore.ts` (arquitetura *local-first* sem backend) |
+| **Testes** | Vitest 5 (16 testes unitários cobrindo motor de áudio e geração determinística de relatórios) |
+
+### Decisões de Arquitetura (Trade-offs)
+
+- **Síntese via Web Audio API vs. arquivos MP3:** sintetizar a onda matematicamente em tempo real elimina latência, zera o peso de mídia no cache offline e permite ajustar dinamicamente duração de cada fase, oitava e forma de onda sem precisar gravar dezenas de faixas.
+- **Isolamento do motor de áudio (`src/engine/audio/`):** nenhum componente React instancia `AudioContext` diretamente, facilitando testes unitários determinísticos e controle seguro de recursos de áudio no ciclo de vida da sessão.
+- **Arquitetura 100% *local-first* (`localStorage`) vs. backend com login:** garante abertura instantânea, funcionamento completo em modo avião dentro da academia e privacidade absoluta, com o trade-off de manter os dados apenas no dispositivo atual (mitigado pela exportação de relatórios em Markdown).
 
 ---
 
-## Design System (Tokens)
+## Segurança, Privacidade & Qualidade
 
-```css
-/* Preto Claro + Verde-Água */
---bg-primary: #0E1111;        /* background principal (nunca #000) */
---bg-surface: #151A1A;        /* cards/superfícies */
---bg-elevated: #1C2323;       /* hover/elevação */
---border-subtle: #242E2E;     /* bordas 1px */
-
---accent-primary: #2DD4BF;    /* verde-água principal */
---accent-active: #00E5C4;     /* estado ativo/hover */
---accent-soft: rgba(45,212,191,0.12); /* badges/fundos sutis */
-
---text-primary: #F1F5F5;
---text-secondary: #8B9B9B;
-
---alert-danger: #F43F5E;      /* parada imediata/erro */
-
---font-sans: 'Inter', system-ui, sans-serif;
---font-mono: 'JetBrains Mono', ui-monospace, monospace;
---touch-target-min: 48px;     /* alvo mínimo de toque */
-```
-
-**Regras anti-"cara de IA":** Sem gradientes roxos/azuis, sombras neon, bordas arco-íris, emojis na UI, textos motivacionais genéricos. Layout mobile-first (360–430px), uma mão só, alto contraste, hierarquia tipográfica clara.
+- **Zero segredos e zero coleta de dados:** aplicação 100% *client-side*, sem backend, sem cookies de rastreamento e sem chaves privadas.
+- **Headers endurecidos (`vercel.json`):** `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` restritiva, `Cross-Origin-Opener-Policy: same-origin` e `Cross-Origin-Resource-Policy: same-origin`.
+- **Testes automatizados (Vitest — 16 testes unitários):**
+  - `src/engine/audio/audio.test.ts` (6 testes) — parâmetros e comportamento do motor de áudio em onda.
+  - `src/utils/reportGenerator.test.ts` (10 testes) — formatação determinística de relatórios de sessão e consolidado semanal em Markdown.
 
 ---
 
-## Instalação & Execução Local
+## Como Executar Localmente
 
-```bash
-# Pré-requisitos: Node.js 20+
-git clone <repo-url>
-cd Cadence
+### Pré-requisitos
 
-# Instalar dependências
-npm install
+- **Node.js 20+** e **npm**
 
-# Desenvolvimento (HMR)
-npm run dev
+### Passo a passo
 
-# Build de produção
-npm run build
+1. **Clone o repositório e instale as dependências:**
+   ```bash
+   git clone https://github.com/LucasLibonatti/Cadence.git
+   cd Cadence
+   npm install
+   ```
 
-# Preview do build
-npm run preview
+2. **(Opcional) Configure variáveis públicas:**
+   Nenhuma chave secreta é necessária. Se quiser personalizar nome/versão, copie o modelo:
+   ```bash
+   cp .env.example .env.local
+   ```
 
-# Type-check (strict)
-npx tsc --noEmit
+3. **Inicie o servidor de desenvolvimento:**
+   ```bash
+   npm run dev
+   ```
+   Acesse `http://localhost:5173`.
 
-# Testes unitários
-npx vitest run
-```
+### Scripts Disponíveis
 
-### Variáveis de Ambiente
-
-Nenhuma chave secreta necessária. O app é 100% client-side.
-
-```bash
-# Opcional: variáveis públicas não-sensíveis
-cp .env.example .env.local
-```
-
-Conteúdo de `.env.example`:
-```env
-VITE_APP_NAME=Cadence
-VITE_APP_VERSION=1.0.0
-```
+| Script | Comando | Descrição |
+| :--- | :--- | :--- |
+| `dev` | `npm run dev` | Inicia o servidor Vite com HMR. |
+| `typecheck` | `npm run typecheck` | Executa checagem estrita de tipos TypeScript (`tsc --noEmit`). |
+| `test` | `npm test` | Roda os 16 testes unitários com Vitest (`vitest run`). |
+| `build` | `npm run build` | Executa typecheck e gera o bundle PWA de produção em `dist/`. |
+| `preview` | `npm run preview` | Serve localmente o build de produção. |
 
 ---
 
-## Deploy na Vercel
+## Estrutura do Projeto
 
-1. **Push para GitHub** (branch `main`).
-2. **Import Project** no Vercel → selecione o repo.
-3. **Framework Preset:** Vite (detectado automaticamente).
-4. **Build Command:** `npm run build` (já no `vercel.json`).
-5. **Output Directory:** `dist` (já no `vercel.json`).
-6. **Environment Variables:** Nenhuma obrigatória. Opcional: `VITE_APP_NAME`, `VITE_APP_VERSION`.
-
-O `vercel.json` incluído configura:
-- **SPA Rewrite:** `/(.*)` → `/index.html` (histórico do navegador funciona).
-- **Security Headers:** `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` restritiva, `COOP/ CORP` same-origin.
-- **Cache:** Assets imutáveis (1 ano), SW sem cache.
-
----
-
-## Estrutura de Pastas (Resumo)
-
+```text
+Cadence/
+├── public/                # Ícone vetorial PWA (cadence-icon.svg)
+├── src/
+│   ├── components/        # Catálogo (cards, modais), layout e sessão (RestPanel, WaveVisualizer)
+│   ├── data/              # Exercícios e treinos-base (seedExercises.ts)
+│   ├── engine/audio/      # Motor Web Audio API, Wake Lock e testes unitários
+│   ├── pages/             # Hub, Catálogo, Histórico, Ajustes e Sessão Ativa
+│   ├── storage/           # Persistência local-first (localStore.ts)
+│   ├── styles/            # Tokens do design system (tokens.css)
+│   ├── types/             # Contratos TypeScript de domínio
+│   └── utils/             # Utilitários, grupos musculares e gerador de relatórios Markdown + testes
+├── .env.example           # Variáveis públicas opcionais
+├── vercel.json            # Rewrite SPA, cache de assets/SW e headers de segurança
+└── vite.config.ts         # Configuração Vite + VitePWA (Workbox)
 ```
-src/
-├── components/
-│   ├── catalog/        # ExerciseCard, YouTubePreviewModal, CustomExerciseModal
-│   ├── layout/         # AppShell, BottomNav
-│   └── session/        # RestPanel, WaveVisualizer
-├── engine/
-│   └── audio/          # CadenceAudioEngine, wakeLock, tests
-├── pages/
-│   ├── Catalog/        # Catálogo + busca + filtros
-│   ├── History/        # Histórico + relatórios Markdown
-│   ├── Hub/            # Treinos da semana + editor inline
-│   ├── Settings/       # Calibração de áudio (oitava, waveform, volume, delay, teste)
-│   └── WorkoutSession/ # Sessão ativa (motor de onda + registro)
-├── storage/
-│   └── localStore.ts   # Abstração CadenceStore + localStorage seguro
-├── data/
-│   └── seedExercises.ts# 42 exercícios seed + 4 treinos base
-├── types/index.ts      # Contratos de domínio (TRAVADO)
-├── styles/tokens.css   # Design tokens (TRAVADO)
-└── utils/              # cn, muscleGroups, reportGenerator
-```
-
----
-
-## Validação Manual Necessária (Pós-Deploy)
-
-| Item | Como Testar |
-|------|-------------|
-| **Áudio em background (iOS/Android)** | Iniciar série → travar tela / alternar app → verificar se onda continua e Wake Lock mantém tela acesa. |
-| **Timestamps reais dos vídeos YouTube** | Abrir cada preview no catálogo → confirmar que o recorte inicia na execução do movimento (não na intro do instrutor). Ajustar `previewStartSec` no seed se necessário. |
-| **PWA Install** | Acessar via HTTPS → "Adicionar à tela inicial" → abrir como app standalone → funcionar offline (modo avião). |
-| **Stepper inteligente de carga** | No descanso: testar `-`/`+` abaixo de 25kg (passo 2.5) e acima (passo 5). Toggle para passo 1kg. |
-| **Input direto de carga** | Tocar no valor numérico → teclado numérico → digitar `20` substituindo `120` → blur salva arredondado ao passo ativo. |
-| **Ajuste de preview (-5s/+5s)** | No modal de postura → botões laterais recuam/avançam 5s → iframe recarrega com novo `start`. |
-| **Relatório Markdown** | Histórico → "Copiar Relatório" → colar no Notion/Planilha → verificar formatação determinística. |
 
 ---
 
 ## Licença
 
-MIT — Uso livre, modificação e distribuição permitidas.
+Distribuído sob a licença **MIT**.
+
+---
+
+## Autor
+
+**Lucas Alexander Libonatti**
+
+- GitHub: [github.com/LucasLibonatti](https://github.com/LucasLibonatti)
+- LinkedIn: [linkedin.com/in/lucaslibonatti](https://linkedin.com/in/lucaslibonatti)
